@@ -99,3 +99,12 @@ def ensure_can_reopen(user_id, task_id, db_path=None):
         raise DependencyError(
             f"Cannot reopen this task because completed tasks depend on it: {names}."
         )
+
+
+def prerequisite_map(token, db_path=None):
+    """{task_id: [prerequisite_id, ...]} user ke saare tasks ke liye (ek hi query se)."""
+    user = auth.get_current_user(token, db_path)
+    mapping = {}
+    for task_id, prerequisite_id in dep_repo.list_edges(user["id"], db_path):
+        mapping.setdefault(task_id, []).append(prerequisite_id)
+    return mapping
